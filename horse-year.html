@@ -1,0 +1,2842 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>马年 · HORSEVERSE</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        :root {
+            --ivory: #F6F1E7;
+            --charcoal: #111113;
+            --red: #C1121F;
+            --cyan: #67D4C5;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        html { scroll-behavior: smooth; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--ivory);
+            color: var(--charcoal);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* Grain overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+        
+        /* Hero Section */
+        .hero {
+            position: relative;
+            height: 100vh;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        #heroCanvas {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 6rem);
+            font-weight: 200;
+            letter-spacing: 0.15em;
+            margin-bottom: 1rem;
+            opacity: 0;
+            animation: fadeUp 1s ease forwards 0.3s;
+        }
+        
+        .hero-title span {
+            display: inline-block;
+            color: var(--red);
+        }
+        
+        .hero-subtitle {
+            font-size: clamp(0.9rem, 2vw, 1.2rem);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: fadeUp 1s ease forwards 0.6s;
+            margin-bottom: 2rem;
+        }
+        
+        .lang-toggle {
+            display: inline-flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeUp 1s ease forwards 0.9s;
+        }
+        
+        .lang-btn {
+            padding: 0.5rem 1.5rem;
+            border: 1px solid var(--charcoal);
+            background: transparent;
+            cursor: pointer;
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+            transition: var(--transition);
+        }
+        
+        .lang-btn.active, .lang-btn:hover {
+            background: var(--charcoal);
+            color: var(--ivory);
+        }
+        
+        .cta-btn {
+            display: inline-block;
+            padding: 1rem 3rem;
+            background: var(--red);
+            color: var(--ivory);
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            transition: var(--transition);
+            opacity: 0;
+            animation: fadeUp 1s ease forwards 1.2s;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(193, 18, 31, 0.3);
+        }
+        
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Gallery Section */
+        .gallery {
+            padding: 6rem 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-weight: 300;
+            letter-spacing: 0.1em;
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+        
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+        
+        .style-card {
+            background: white;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            transition: var(--transition);
+        }
+        
+        .style-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+        
+        .card-canvas-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: var(--charcoal);
+        }
+        
+        .card-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        .card-controls {
+            padding: 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            background: rgba(255,255,255,0.95);
+        }
+        
+        .knob-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        .knob-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #666;
+        }
+        
+        .knob-input {
+            width: 80px;
+            height: 4px;
+            -webkit-appearance: none;
+            background: #ddd;
+            border-radius: 2px;
+            cursor: pointer;
+        }
+        
+        .knob-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: var(--red);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .card-info {
+            padding: 1rem 1.5rem 1.5rem;
+        }
+        
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .card-desc {
+            font-size: 0.85rem;
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        .random-btn {
+            display: block;
+            width: 100%;
+            max-width: 300px;
+            margin: 3rem auto 0;
+            padding: 1rem 2rem;
+            background: var(--charcoal);
+            color: var(--ivory);
+            border: none;
+            font-size: 0.9rem;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .random-btn:hover {
+            background: var(--cyan);
+            color: var(--charcoal);
+        }
+        
+        /* 3D Section */
+        .featured-3d {
+            padding: 6rem 2rem;
+            background: var(--charcoal);
+            color: var(--ivory);
+        }
+        
+        .featured-3d .section-title {
+            color: var(--ivory);
+        }
+        
+        .webgl-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            aspect-ratio: 16/10;
+            position: relative;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        #webglCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        .webgl-hint {
+            position: absolute;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            opacity: 0.6;
+        }
+        
+        /* Compare Section */
+        .compare-section {
+            padding: 6rem 2rem;
+            background: linear-gradient(180deg, var(--ivory) 0%, #E8E3D9 100%);
+        }
+        
+        .compare-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .compare-selectors {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .compare-select {
+            padding: 0.75rem 1.5rem;
+            font-size: 0.85rem;
+            border: 1px solid var(--charcoal);
+            background: white;
+            cursor: pointer;
+            min-width: 200px;
+        }
+        
+        .compare-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px;
+            background: var(--charcoal);
+            border-radius: 4px;
+            overflow: hidden;
+            aspect-ratio: 16/7;
+        }
+        
+        .compare-panel {
+            background: var(--charcoal);
+            position: relative;
+        }
+        
+        .compare-panel canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        .compare-label {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            color: var(--ivory);
+            background: rgba(0,0,0,0.5);
+            padding: 0.25rem 0.75rem;
+        }
+        
+        /* Export Section */
+        .export-section {
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+        
+        .export-presets {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .preset-btn {
+            padding: 0.75rem 1.5rem;
+            border: 1px solid var(--charcoal);
+            background: transparent;
+            cursor: pointer;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            transition: var(--transition);
+        }
+        
+        .preset-btn.active, .preset-btn:hover {
+            background: var(--charcoal);
+            color: var(--ivory);
+        }
+        
+        .export-btn {
+            padding: 1rem 3rem;
+            background: var(--cyan);
+            color: var(--charcoal);
+            border: none;
+            font-size: 0.9rem;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .export-btn:hover {
+            background: var(--red);
+            color: var(--ivory);
+        }
+        
+        /* Performance Bar */
+        .perf-bar {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(17, 17, 19, 0.9);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            z-index: 1000;
+            font-size: 0.75rem;
+            color: var(--ivory);
+        }
+        
+        .fps-display {
+            font-family: monospace;
+        }
+        
+        .low-power-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+        
+        .toggle-switch {
+            width: 36px;
+            height: 18px;
+            background: #444;
+            border-radius: 9px;
+            position: relative;
+            transition: var(--transition);
+        }
+        
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: var(--ivory);
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: var(--transition);
+        }
+        
+        .low-power-toggle.active .toggle-switch {
+            background: var(--cyan);
+        }
+        
+        .low-power-toggle.active .toggle-switch::after {
+            left: 20px;
+        }
+        
+        /* Help Modal */
+        .help-btn {
+            position: fixed;
+            bottom: 1rem;
+            left: 1rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--charcoal);
+            color: var(--ivory);
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 1000;
+            transition: var(--transition);
+        }
+        
+        .help-btn:hover {
+            background: var(--red);
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background: var(--ivory);
+            padding: 3rem;
+            max-width: 500px;
+            margin: 2rem;
+            border-radius: 4px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+        }
+        
+        .modal-list {
+            list-style: none;
+        }
+        
+        .modal-list li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #ddd;
+            font-size: 0.9rem;
+        }
+        
+        .modal-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .key-hint {
+            display: inline-block;
+            background: var(--charcoal);
+            color: var(--ivory);
+            padding: 0.2rem 0.5rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            margin-right: 0.5rem;
+        }
+        
+        .modal-close {
+            margin-top: 2rem;
+            padding: 0.75rem 2rem;
+            background: var(--charcoal);
+            color: var(--ivory);
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+        }
+        
+        /* Magnetic cursor effect */
+        .magnetic {
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .compare-split {
+                grid-template-columns: 1fr;
+                aspect-ratio: auto;
+            }
+            .compare-panel {
+                aspect-ratio: 4/3;
+            }
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Fog effect */
+        .fog-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9998;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(246, 241, 231, 0.1) 100%);
+        }
+        
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            animation: fadeUp 1s ease forwards 1.5s, bounce 2s ease-in-out infinite 2.5s;
+        }
+        
+        .scroll-indicator svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--charcoal);
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="fog-layer"></div>
+    
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <canvas id="heroCanvas"></canvas>
+        <div class="hero-content">
+            <h1 class="hero-title">马年 <span>·</span> HORSEVERSE</h1>
+            <p class="hero-subtitle" data-cn="探索马的无限可能" data-en="EXPLORE THE INFINITE POSSIBILITIES OF THE HORSE">探索马的无限可能</p>
+            <div class="lang-toggle">
+                <button class="lang-btn active" data-lang="cn">中文</button>
+                <button class="lang-btn" data-lang="en">EN</button>
+            </div>
+            <a href="#gallery" class="cta-btn magnetic" data-cn="探索画廊" data-en="EXPLORE GALLERY">探索画廊</a>
+        </div>
+        <div class="scroll-indicator">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                <path d="M12 5v14M5 12l7 7 7-7"/>
+            </svg>
+        </div>
+    </section>
+    
+    <!-- Gallery Section -->
+    <section class="gallery" id="gallery">
+        <h2 class="section-title" data-cn="风格画廊" data-en="STYLE GALLERY">风格画廊</h2>
+        <div class="gallery-grid" id="galleryGrid"></div>
+        <button class="random-btn magnetic" data-cn="随机风格" data-en="RANDOM STYLE">随机风格</button>
+    </section>
+    
+    <!-- 3D Section -->
+    <section class="featured-3d" id="featured3d">
+        <h2 class="section-title" data-cn="三维骏马" data-en="3D HORSE">三维骏马</h2>
+        <div class="webgl-container">
+            <canvas id="webglCanvas"></canvas>
+            <div class="webgl-hint" data-cn="拖拽旋转 · 滚轮缩放" data-en="Drag to rotate · Scroll to zoom">拖拽旋转 · 滚轮缩放</div>
+        </div>
+    </section>
+    
+    <!-- Compare Section -->
+    <section class="compare-section" id="compare">
+        <h2 class="section-title" data-cn="风格对比" data-en="COMPARE STYLES">风格对比</h2>
+        <div class="compare-container">
+            <div class="compare-selectors">
+                <select class="compare-select" id="compareLeft" aria-label="Select left style">
+                    <option value="0">水墨 Ink Wash</option>
+                    <option value="1">浮世绘 Ukiyo-e</option>
+                    <option value="2">包豪斯 Bauhaus</option>
+                    <option value="3">霓虹 Neon</option>
+                    <option value="4">像素 Pixel</option>
+                    <option value="5">ASCII</option>
+                    <option value="6">剪纸 Paper-cut</option>
+                    <option value="7">粘土 Clay</option>
+                    <option value="8">蓝图 Blueprint</option>
+                    <option value="9">线画 Line Hatching</option>
+                </select>
+                <select class="compare-select" id="compareRight" aria-label="Select right style">
+                    <option value="3">霓虹 Neon</option>
+                    <option value="0">水墨 Ink Wash</option>
+                    <option value="1">浮世绘 Ukiyo-e</option>
+                    <option value="2">包豪斯 Bauhaus</option>
+                    <option value="4">像素 Pixel</option>
+                    <option value="5">ASCII</option>
+                    <option value="6">剪纸 Paper-cut</option>
+                    <option value="7">粘土 Clay</option>
+                    <option value="8">蓝图 Blueprint</option>
+                    <option value="9">线画 Line Hatching</option>
+                </select>
+            </div>
+            <div class="compare-split">
+                <div class="compare-panel">
+                    <canvas id="compareCanvasLeft"></canvas>
+                    <span class="compare-label">A</span>
+                </div>
+                <div class="compare-panel">
+                    <canvas id="compareCanvasRight"></canvas>
+                    <span class="compare-label">B</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Export Section -->
+    <section class="export-section" id="export">
+        <h2 class="section-title" data-cn="导出海报" data-en="EXPORT POSTER">导出海报</h2>
+        <div class="export-presets">
+            <button class="preset-btn active" data-preset="minimal">Minimal</button>
+            <button class="preset-btn" data-preset="festival">Festival</button>
+            <button class="preset-btn" data-preset="gallery">Gallery Label</button>
+        </div>
+        <button class="export-btn magnetic" data-cn="导出 PNG" data-en="EXPORT PNG">导出 PNG</button>
+    </section>
+    
+    <!-- Performance Bar -->
+    <div class="perf-bar">
+        <span class="fps-display">60 FPS</span>
+        <label class="low-power-toggle" tabindex="0" role="switch" aria-checked="false" aria-label="Low Power Mode">
+            <span data-cn="省电模式" data-en="Low Power">省电模式</span>
+            <div class="toggle-switch"></div>
+        </label>
+    </div>
+    
+    <!-- Help Button -->
+    <button class="help-btn" aria-label="Help">?</button>
+    
+    <!-- Help Modal -->
+    <div class="modal-overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-content">
+            <h3 class="modal-title" id="modalTitle" data-cn="快捷键" data-en="KEYBOARD SHORTCUTS">快捷键</h3>
+            <ul class="modal-list">
+                <li><span class="key-hint">?</span> <span data-cn="打开帮助" data-en="Open help">打开帮助</span></li>
+                <li><span class="key-hint">ESC</span> <span data-cn="关闭弹窗" data-en="Close modal">关闭弹窗</span></li>
+                <li><span class="key-hint">R</span> <span data-cn="随机风格" data-en="Random style">随机风格</span></li>
+                <li><span class="key-hint">L</span> <span data-cn="切换语言" data-en="Toggle language">切换语言</span></li>
+                <li><span class="key-hint">P</span> <span data-cn="切换省电模式" data-en="Toggle low power">切换省电模式</span></li>
+                <li><span class="key-hint">S</span> <span data-cn="导出海报" data-en="Export poster">导出海报</span></li>
+            </ul>
+            <button class="modal-close" data-cn="关闭" data-en="CLOSE">关闭</button>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        'use strict';
+        
+        // ========== GLOBAL STATE ==========
+        const state = {
+            lang: 'cn',
+            lowPower: false,
+            fps: 60,
+            lastTime: performance.now(),
+            frameCount: 0,
+            globalTime: 0,
+            mouseX: 0,
+            mouseY: 0,
+            scrollY: 0
+        };
+        
+        // ========== UTILITIES ==========
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+        const rand = (min, max) => Math.random() * (max - min) + min;
+        const randInt = (min, max) => Math.floor(rand(min, max + 1));
+        
+        // Pre-allocated arrays for performance
+        const tempArr = new Float32Array(100);
+        
+        // ========== LANGUAGE ==========
+        const translations = {
+            cn: {
+                explore: '探索画廊',
+                subtitle: '探索马的无限可能',
+                gallery: '风格画廊',
+                random: '随机风格',
+                export: '导出 PNG',
+                lowPower: '省电模式'
+            },
+            en: {
+                explore: 'EXPLORE GALLERY',
+                subtitle: 'EXPLORE THE INFINITE POSSIBILITIES OF THE HORSE',
+                gallery: 'STYLE GALLERY',
+                random: 'RANDOM STYLE',
+                export: 'EXPORT PNG',
+                lowPower: 'Low Power'
+            }
+        };
+        
+        function updateLanguage(lang) {
+            state.lang = lang;
+            document.querySelectorAll('[data-cn]').forEach(el => {
+                el.textContent = el.getAttribute(`data-${lang}`);
+            });
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === lang);
+            });
+        }
+        
+        // ========== HORSE GEOMETRY ==========
+        function getHorsePoints(cx, cy, scale, time = 0) {
+            const s = scale;
+            const trot = Math.sin(time * 3) * 0.1;
+            const canter = Math.sin(time * 2) * 0.05;
+            
+            return {
+                body: [
+                    { x: cx - s * 0.8, y: cy + s * 0.1 }, // rear
+                    { x: cx - s * 0.5, y: cy - s * 0.3 + canter * s }, // back top
+                    { x: cx, y: cy - s * 0.35 + canter * s * 0.5 }, // saddle
+                    { x: cx + s * 0.4, y: cy - s * 0.25 }, // withers
+                    { x: cx + s * 0.7, y: cy - s * 0.1 }, // neck base
+                    { x: cx + s * 0.9, y: cy - s * 0.4 }, // head base
+                    { x: cx + s * 1.1, y: cy - s * 0.5 }, // nose
+                    { x: cx + s * 1.05, y: cy - s * 0.35 }, // jaw
+                    { x: cx + s * 0.85, y: cy - s * 0.2 }, // throat
+                    { x: cx + s * 0.6, y: cy + s * 0.1 }, // chest
+                    { x: cx + s * 0.3, y: cy + s * 0.25 }, // belly front
+                    { x: cx - s * 0.2, y: cy + s * 0.3 }, // belly mid
+                    { x: cx - s * 0.6, y: cy + s * 0.25 }, // belly rear
+                ],
+                legs: {
+                    frontLeft: [
+                        { x: cx + s * 0.4, y: cy + s * 0.2 },
+                        { x: cx + s * 0.35, y: cy + s * 0.5 + trot * s * 0.5 },
+                        { x: cx + s * 0.38, y: cy + s * 0.9 + trot * s * 0.3 },
+                        { x: cx + s * 0.4, y: cy + s * 1.0 + trot * s * 0.2 }
+                    ],
+                    frontRight: [
+                        { x: cx + s * 0.5, y: cy + s * 0.2 },
+                        { x: cx + s * 0.48, y: cy + s * 0.5 - trot * s * 0.5 },
+                        { x: cx + s * 0.5, y: cy + s * 0.9 - trot * s * 0.3 },
+                        { x: cx + s * 0.52, y: cy + s * 1.0 - trot * s * 0.2 }
+                    ],
+                    backLeft: [
+                        { x: cx - s * 0.5, y: cy + s * 0.2 },
+                        { x: cx - s * 0.55, y: cy + s * 0.5 - trot * s * 0.5 },
+                        { x: cx - s * 0.52, y: cy + s * 0.9 - trot * s * 0.3 },
+                        { x: cx - s * 0.5, y: cy + s * 1.0 - trot * s * 0.2 }
+                    ],
+                    backRight: [
+                        { x: cx - s * 0.4, y: cy + s * 0.2 },
+                        { x: cx - s * 0.42, y: cy + s * 0.5 + trot * s * 0.5 },
+                        { x: cx - s * 0.45, y: cy + s * 0.9 + trot * s * 0.3 },
+                        { x: cx - s * 0.43, y: cy + s * 1.0 + trot * s * 0.2 }
+                    ]
+                },
+                mane: [
+                    { x: cx + s * 0.85, y: cy - s * 0.35 },
+                    { x: cx + s * 0.7, y: cy - s * 0.45 },
+                    { x: cx + s * 0.5, y: cy - s * 0.4 },
+                    { x: cx + s * 0.3, y: cy - s * 0.35 }
+                ],
+                tail: [
+                    { x: cx - s * 0.8, y: cy + s * 0.1 },
+                    { x: cx - s * 1.0, y: cy + s * 0.2 + Math.sin(time * 4) * s * 0.1 },
+                    { x: cx - s * 1.1, y: cy + s * 0.4 + Math.sin(time * 4) * s * 0.15 }
+                ],
+                ear: [
+                    { x: cx + s * 0.75, y: cy - s * 0.35 },
+                    { x: cx + s * 0.8, y: cy - s * 0.55 },
+                    { x: cx + s * 0.85, y: cy - s * 0.38 }
+                ]
+            };
+        }
+        
+        // ========== STYLE RENDERERS ==========
+        const styles = [
+            // 0: 水墨 Ink Wash
+            {
+                name: { cn: '水墨', en: 'Ink Wash' },
+                desc: { cn: '传统中国水墨画风格，墨色晕染，意境深远', en: 'Traditional Chinese ink wash style with flowing brushstrokes' },
+                knobs: [
+                    { label: { cn: '墨色', en: 'Ink' }, min: 0.3, max: 1, default: 0.7 },
+                    { label: { cn: '晕染', en: 'Blur' }, min: 0, max: 1, default: 0.5 }
+                ],
+                render: function(ctx, w, h, time, knobs) {
+                    const ink = knobs[0];
+                    const blur = knobs[1];
+                    
+                    ctx.fillStyle = '#F6F1E7';
+                    ctx.fillRect(0, 0, w, h);
+                    
+                    // Ink wash background
+                    const grad = ctx.createRadialGradient(w * 0.3, h * 0.3, 0, w * 0.5, h * 0.5, w * 0.8);
+                    grad.addColorStop(0, `rgba(17, 17, 19, ${0.02 * ink})`);
+                    grad.addColorStop(1, 'rgba(246, 241, 231, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, w, h);
+                    
+                    ctx.save();
+                    ctx.translate(w * 0.5, h * 0.45);
+                    
+                    const horse = getHorsePoints(0, 0, Math.min(w, h) * 0.25, time);
+                    
+                    // Body with ink effect
+                    ctx.beginPath();
+                    ctx.moveTo(horse.body[0].x, horse.body[0].y);
+                    for (let i = 1; i < horse.body.length; i++) {
+                        const p = horse.body[i];
+                        const prev = horse.body[i - 1];
+                        const cpX = (prev.x + p.x) / 2 + rand(-5, 5) * blur;
+                        const cpY = (prev.y + p.y) / 2 + rand(-5, 5) * blur;
+                        ctx.quadraticCurveTo(cpX, cpY, p.x, p.y);
+                    }
+                    ctx.closePath();
+                    
+                    // Ink fill with gradient
+                    const bodyGrad = ctx.createLinearGradient(-w * 0.3, -h * 0.3, w * 0.3, h * 0.3);
+                    bodyGrad.addColorStop(0, `rgba(17, 17, 19, ${ink * 0.9})`);
+                    bodyGrad.addColorStop(0.5, `rgba(17, 17, 19, ${ink * 0.7})`);
+                    bodyGrad.addColorStop(1, `rgba(17, 17, 19, ${ink * 0.4})`);
+                    ctx.fillStyle = bodyGrad;
+                    ctx.fill();
+                    
+                    // Brush stroke edges
+                    ctx.strokeStyle = `rgba(17, 17, 19, ${ink})`;
+                    ctx.lineWidth = 3 + blur * 5;
+                    ctx.lineCap = 'round';
+                    ctx.stroke();
+                    
+                    // Legs
+                    Object.values(horse.legs).forEach(leg => {
+                        ctx.beginPath();
+                        ctx.moveTo(leg[0].x, leg[0].y);
+                        for (let i = 1; i < leg.length; i++) {
+                            ctx.lineTo(leg[i].x + rand(-2, 2) * blur, leg[i].y + rand(-2, 2) * blur);
+                        }
+                        ctx.strokeStyle = `rgba(17, 17, 19, ${ink * 0.8})`;
+                        ctx.lineWidth = 4 + blur * 3;
+                        ctx.stroke();
+                    });
+                    
+                    // Mane
+                    ctx.beginPath();
+                    ctx.moveTo(horse.mane[0].x, horse.mane[0].y);
+                    horse.mane.forEach((p, i) => {
+                        if (i > 0) ctx.lineTo(p.x + rand(-3, 3) * blur, p.y + rand(-3, 3) * blur);
+                    });
+                    ctx.strokeStyle = `rgba(17, 17, 19, ${ink * 0.9})`;
+                    ctx.lineWidth = 6;
+                    ctx.stroke();
+                    
+                    // Tail
+                    ctx.beginPath();
+                    ctx.moveTo(horse.tail[0].x, horse.tail[0].y);
+                    horse.tail.forEach((p, i) => {
+                        if (i > 0) ctx.lineTo(p.x + rand(-5, 5) * blur, p.y);
+                    });
+                    ctx.strokeStyle = `rgba(17, 17, 19, ${ink * 0.7})`;
+                    ctx.lineWidth = 8;
+                    ctx.stroke();
+                    
+                    // Ink splatters
+                    for (let i = 0; i < 15 * ink; i++) {
+                        const x = rand(-w * 0.4, w * 0.4);
+                        const y = rand(-h * 0.4, h * 0.4);
+                        const r = rand(2, 8);
+                        ctx.beginPath();
+                        ctx.arc(x, y, r, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(17, 17, 19, ${rand(0.1, 0.3)})`;
+                        ctx.fill();
+                    }
+                    
+                    ctx.restore();
+                    
+                    // Seal stamp
+                    ctx.fillStyle = '#C1121F';
+                    ctx.globalAlpha = 0.7;
+                    ctx.fillRect(w * 0.85, h * 0.8, 25, 30);
+                    ctx.fillStyle = '#F6F1E7';
+                    ctx.font = '12px serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('馬', w * 0.85 + 12.5, h * 0.8 + 20);
+                    ctx.globalAlpha = 1;
+                }
+            },
+            
+            // 1: Ukiyo-e
+            {
+                name: { cn: '浮世绘', en: 'Ukiyo-e' },
+                desc: { cn: '日本浮世绘风格，平面装饰，线条流畅', en: 'Japanese woodblock print style with bold outlines' },
+                knobs: [
+                    { label: { cn: '线条', en: 'Line' }, min: 1, max: 5, default: 3 },
+                    { label: { cn: '图案', en: 'Pattern' }, min: 0, max: 1, default: 0.5 }
+                ],
+                render: function(ctx, w, h, time, knobs) {
+                    const lineW = knobs[0];
+                    const pattern = knobs[1];
+                    
+                    // Background gradient
+                    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+                    bgGrad.addColorStop(0, '#E8D5B7');
+                    bgGrad.addColorStop(1, '#F5E6D3');
+                    ctx.fillStyle = bgGrad;
+                    ctx.fillRect(0, 0, w, h);
+                    
+                    // Wave pattern
+                    ctx.strokeStyle = '#67D4C5';
+                    ctx.lineWidth = 1;
+                    for (let y = h * 0.7; y < h; y += 8) {
+                        ctx.beginPath();
+                        for (let x = 0; x < w; x += 5) {
+                            const wave = Math.sin((x + time * 50) * 0.02) * 10 * pattern;
+                            if (x === 0) ctx.moveTo(x, y + wave);
+                            else ctx.lineTo(x, y + wave);
+                        }
+                        ctx.stroke();
+                    }
+                    
+                    ctx.save();
+                    ctx.translate(w * 0.5, h * 0.45);
+                    
+                    const horse = getHorsePoints(0, 0, Math.min(w, h) * 0.25, time);
+                    
+                    // Flat color fill
+                    ctx.beginPath();
+                    ctx.moveTo(horse.body[0].x, horse.body[0].y);
+                    horse.body.forEach(p => ctx.lineTo(p.x, p.y));
+                    ctx.closePath();
+                    ctx.fillStyle = '#8B4513';
+                    ctx.fill();
+                    
+                    // Bold outline
+                    ctx.strokeStyle = '#111113';
+                    ctx.lineWidth = lineW;
+                    ctx.stroke();
+                    
+                    // Decorative patterns on body
+                    ctx.save();
+                    ctx.clip();
+                    for (let i = 0; i < 20 * pattern; i++) {
+                        const x = rand(-w * 0.3, w * 0.3);
+                        const y = rand(-h * 0.2, h * 0.2);
+                        ctx.beginPath();
+                        ctx.arc(x, y, rand(3, 8), 0, Math.PI * 2);
+                        ctx.fillStyle = '#C1121F';
+                        ctx.globalAlpha = 0.3;
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                    ctx.globalAlpha = 1;
+                    
+                    // Legs
+                    Object.values(horse.legs).forEach(leg => {
+                        ctx.beginPath();
+                        ctx.moveTo(leg[0].x, leg[0].y);
+                        leg.forEach(p => ctx.lineTo(p.x, p.y));
+                        ctx.strokeStyle = '#8B4513';
+                        ctx.lineWidth = 6;
+                        ctx.stroke();
+                        ctx.strokeStyle = '#111113';
+                        ctx.lineWidth = lineW;
+                        ctx.stroke();
+                    });
+                    
+                    // Mane with pattern
+                    ctx.beginPath();
+                    ctx.moveTo(horse.mane[0].x, horse.mane[0].y);
+                    horse.mane.forEach(p => ctx.lineTo(p.x, p.y));
+                    ctx.strokeStyle = '#111113';
+                    ctx.lineWidth = lineW + 2;
+                    ctx.stroke();
+                    
+                    // Tail
+                    ctx.beginPath();
+                    ctx.moveTo(horse.tail[0].x, horse.tail[0].y);
+                    horse.tail.forEach(p => ctx.lineTo(p.x, p.y));
+                    ctx.strokeStyle = '#8B4513';
+                    ctx.lineWidth = 10;
+                    ctx.stroke();
+                    ctx.strokeStyle = '#111113';
+                    ctx.lineWidth = lineW;
+                    ctx.stroke();
+                    
+                    ctx.restore();
+                    
+                    // Red circle (sun)
+                    ctx.beginPath();
+                    ctx.arc(w * 0.8, h * 0.2, 30, 0, Math.PI * 2);
+                    ctx.fillStyle = '#C1121F';
+                    ctx.fill();
+                }
+            },
+            
+            // 2: Bauhaus
+            {
+                name: { cn: '包豪斯', en: 'Bauhaus' },
+                desc: { cn: '几何抽象风格，原色构成，功能主义美学', en: 'Geometric abstraction with primary colors' },
+                knobs: [
+                    { label: { cn: '几何', en: 'Geo' }, min: 0.3, max: 1, default: 0.7 },
+                    { label: { cn: '色彩', en: 'Color' }, min: 0, max: 1, default: 0.8 }
+                ],
+                render: function(ctx, w, h, time, knobs) {
+                    const geo = knobs[0];
+                    const color = knobs[1];
+                    
+                    ctx.fillStyle = '#F6F1E7';
+                    ctx.fillRect(0, 0, w, h);
+                    
+                    // Grid background
+                    ctx.strokeStyle = '#111113';
+                    ctx.lineWidth = 0.5;
+                    const gridSize = 30 * geo;
+                    for (let x = 0; x < w; x += gridSize) {
+                        ctx.beginPath();
+                        ctx.moveTo(x, 0);
+                        ctx.lineTo(x, h);
+                        ctx.stroke();
+                    }
+                    for (let y = 0; y < h; y += gridSize) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, y);
+                        ctx.lineTo(w, y);
+                        ctx.stroke();
+                    }
+                    
+                    ctx.save();
+                    ctx.translate(w * 0.5, h * 0.5);
+                    
+                    const s = Math.min(w, h) * 0.3 * geo;
+                    const t = time * 0.5;
+                    
+                    // Abstract horse as geometric shapes
+                    // Body - large rectangle
+                    ctx.fillStyle = color > 0.5 ? '#C1121F' : '#111113';
+                    ctx.fillRect(-s * 0.8, -s * 0.2, s * 1.6, s * 0.6);
+                    
+                    // Neck - angled rectangle
+                    ctx.save();
+                    ctx.translate(s * 0.5, -s * 0.2);
+                    ctx.rotate(-0.3);
+                    ctx.fillStyle = '#67D4C5';
+                    ctx.fillRect(0, -s * 0.4, s * 0.4, s * 0.8);
+                    ctx.restore();
+                    
+                    // Head - circle
+                    ctx.beginPath();
+                    ctx.arc(s * 0.9, -s * 0.4, s * 0.25, 0, Math.PI * 2);
+                    ctx.fillStyle = '#111113';
+                    ctx.fill();
+                    
+                    // Legs - rectangles
+                    const legPositions = [
+                        { x: -s * 0.5, phase: 0 },
+                        { x: -s * 0.2, phase: Math.PI },
+                        { x: s * 0.2, phase: Math.PI * 0.5 },
+                        { x: s * 0.5, phase: Math.PI * 1.5 }
+                    ];
+                    
+                    legPositions.forEach((leg, i) => {
+                        const offset = Math.sin(t * 3 + leg.phase) * s * 0.1;
+                        ctx.fillStyle = i % 2 === 0 ? '#C1121F' : '#67D4C5';
+                        ctx.fillRect(leg.x - s * 0.08, s * 0.4, s * 0.16, s * 0.6 + offset);
+                    });
+                    
+                    // Ear - triangle
+                    ctx.beginPath();
+                    ctx.moveTo(s * 0.7, -s * 0.5);
+                    ctx.lineTo(s * 0.8, -s * 0.8);
+                    ctx.lineTo(s * 0.9, -s * 0.5);
+                    ctx.fillStyle = '#111113';
+                    ctx.fill();
+                    
+                    // Tail - arc
+                    ctx.beginPath();
+                    ctx.arc(-s * 0.9, s * 0.1, s * 0.3, Math.PI * 0.5, Math.PI * 1.5);
+                    ctx.lineWidth = s * 0.1;
+                    ctx.strokeStyle = '#67D4C5';
+                    ctx.stroke();
+                    
+                    ctx.restore();
+                    
+                    // Bauhaus text
+                    ctx.fillStyle = '#111113';
+                    ctx.font = 'bold 14px sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('PFERD', 20, h - 20);
+                }
+            },
+            
+            // 3: Neon Cyberpunk
+            {
+                name: { cn: '霓虹', en: 'Neon' },
+                desc: { cn: '赛博朋克霓虹风格，发光线条，未来感', en: 'Cyberpunk neon style with glowing effects' },
+                knobs: [
+                    { label: { cn: '发光', en: 'Glow' }, min: 0, max: 1, default: 0.8 },
+                    { label: { cn: '故障', en: 'Glitch' }, min: 0, max: 1, default: 0.3 }
+                ],
+                render: function(ctx, w, h, time, knobs) {
+                    const glow = knobs[0];
+                    const glitch = knobs[1];
+                    
+                    // Dark background
+                    ctx.fillStyle = '#0a0a0f';
+                    ctx.fillRect(0, 0, w, h);
+                    
+                    // Grid floor
+                    ctx.strokeStyle = '#67D4C5';
+                    ctx.lineWidth = 0.5;
+                    ctx.globalAlpha = 0.3;
+                    for (let i = 0; i < 20; i++) {
+                        const y = h * 0.6 + i * 15;
+                        ctx.beginPath();
+                        ctx.moveTo(0, y);
+                        ctx.lineTo(w, y);
+                        ctx.stroke();
+                    }
+                    for (let i = 0; i < 30; i++) {
+                        const x = i * 40 - time * 20 % 40;
+                        ctx.beginPath();
+                        ctx.moveTo(x, h * 0.6);
+                        ctx.lineTo(x - 100, h);
+                        ctx.stroke();
+                    }
+                    ctx.globalAlpha = 1;
+                    
+                    ctx.save();
+                    ctx.translate(w * 0.5, h * 0.45);
+                    
+                    const horse = getHorsePoints(0, 0, Math.min(w, h) * 0.25, time);
+                    
+                    // Glitch offset
+                    const glitchOffset = glitch * Math.sin(time * 10) * 10;
+                    
+                    // Draw with glow
+                    const drawGlowLine = (points, color, width) => {
+                        // Glow layer
+                        ctx.shadowColor = color;
+                        ctx.shadowBlur = 20 * glow;
+                        ctx.strokeStyle = color;
+                        ctx.lineWidth = width;
+                        ctx.lineCap = 'round';
+                        ctx.lineJoin = 'round';
+                        
+                        ctx.beginPath();
+                        ctx.moveTo(points[0].x + glitchOffset, points[0].y);
+                        points.forEach(p => ctx.lineTo(p.x + glitchOffset, p.y));
+                        ctx.stroke();
+                        
+                        // Core
+                        ctx.shadowBlur = 0;
+                        ctx.strokeStyle = '#fff';
+                        ctx.lineWidth = width * 0.3;
+                        ctx.stroke();
+                    };
+                    
+                    // Body outline
+                    drawGlowLine(horse.body, '#C1121F', 4);
+                    
+                    // Legs
+                    Object.values(horse.legs).forEach((leg, i) => {
+                        drawGlowLine(leg, i % 2 === 0 ? '#C1121F' : '#67D4C5', 3);
+                    });
+                    
+                    // Mane
+                    drawGlowLine(horse.mane, '#67D4C5', 4);
+                    
+                    // Tail
+                    drawGlowLine(horse.tail, '#C1121F', 5);
+                    
+                    // Ear
+                    drawGlowLine(horse.ear, '#67D4C5', 3);
+                    
+                    ctx.restore();
+                    
+                    // Scanlines
+                    ctx.fillStyle = 'rgba(0,0,0,0.1)';
+                    for (let y = 0; y < h; y += 4) {
+                        ctx.fillRect(0, y, w, 2);
+                    }
+                    
+                    // Glitch bars
+                    if (glitch > 0.5 && Math.random() > 0.95) {
+                        const y = rand(0, h);
+                        ctx.fillStyle = '#C1121F';
+                        ctx.globalAlpha = 0.5;
+                        ctx.fillRect(0, y, w, rand(2, 10));
+                        ctx.globalAlpha = 1;
+                    }
+                }
+            },
+            
+            // 4: Pixel Art
+            {
+                name: { cn: '像素', en: 'Pixel' },
+                desc: { cn: '复古像素艺术风格，8-bit游戏美学', en: 'Retro pixel art style with 8-bit aesthetics' },
+                knobs: [
+                    { label: { cn: '像素', en: 'Pixel' }, min: 4, max: 16, default: 8 },
+                    { label: { cn: '抖动', en: 'Dither' }, min: 0, max: 1, default: 0.5 }
+                ],
+                render: function(ctx, w, h, time, knobs) {
+                    const pixelSize = Math.round(knobs[0]);
+                    const dither = knobs[1];
+                    
+                    ctx.fillStyle = '#1a1a2e';
+                    ctx.fillRect(0, 0, w, h);
+                    
+                    const colors = ['#C1121F', '#67D4C5', '#F6F1E7', '#111113', '#8B4513'];
+                    
+                    // Pixel horse sprite (simplified)
+                    const sprite = [
+                        '....####........',
+                        '...######.......',
+                        '..#########.....',
+                        '.###########....',
+                        '####..##########',
+                        '####....########',
+                        '.###......#####.',
+                        '.###......#####.',
+                        '..##......##....',
+                        '..##......##....',
+                    ];
+                    
+                    const scale = Math.min(w, h) / 200;
+                    const offsetX = w * 0.3;
+                    const offsetY = h * 0.3;
+                    
+                    // Animate legs
+                    const legOffset = Math.floor(Math.sin(time * 5) * 2);
+                    
+                    sprite.forEach((row, y) => {
+                        [...row].forEach((pixel, x) => {
+                            if (pixel === '#') {
+                                const px = Math.floor((offsetX + x * pixelSize * scale) / pixelSize) * pixelSize;
+                                const py = Math.floor((offsetY + y * pixelSize * scale) / pixelSize) * pixelSize;
+                                
+                                // Dithering
+                                let shouldDraw = true;
+                                if (dither > 0.3) {
+                                    shouldDraw = (x + y + Math.floor(time * 2)) % 2 === 0 || dither < 0.7;
+                                }
+                                
+                                if (shouldDraw) {
+                                    ctx.fillStyle = colors[(x + y) % colors.length];
+                                    ctx.fillRect(px, py, pixelSize, pixelSize);
+                                }
+                            }
+                        });
+                    });
+                    
+                    // Animated legs
+                    const legColors = ['#C1121F', '#67D4C5'];
+                    for (let i = 0; i < 4; i++) {
+                        const lx = offsetX + (40 + i * 20) * scale;
+                        const ly = offsetY + 100 * scale + (i % 2 === 0 ? legOffset : -legOffset) * pixelSize;
+                        ctx.fillStyle = legColors[i % 2];
+                        ctx.fillRect(
+                            Math.floor(lx / pixelSize) * pixelSize,
+                            Math.floor(ly / pixelSize) * pixelSize,
+                            pixelSize * 2,
+                            pixelSize * 4
+                        );
+                    }
+                    
+                    // Ground
+                    ctx.fillStyle = '#67D4C5';
+                    for (let x = 0; x < w; x += pixelSize * 2) {
+                        ctx.fillRect(x, h - pixelSize * 3, pixelSize, pixelSize);
+                    }
+                }
+            },
+            
+            // 5: ASCII
+            {
+                name: { cn: 'ASCII', en: 'ASCII' },
+                desc: { cn: 'ASCII字符艺术，终端风格，复古科技感', en: 'ASCII character art with terminal aesthetics' },
+                knobs: [
+                    { label: { cn: '密度', en: 'Density' }, min: 8, max: 20, default: 12 },
+                    { label: { cn: '闪烁', en: 'Flicker' }, min: 0, max: 1, default: 0.3 }
+                ],
+                render: function(ctx, w, h, time, knobs) {
+                    const density = Math.round(knobs[0]);
+                    const flicker = knobs[1];
+                    
+                    ctx.fillStyle = '#0a0a0a';
+                    ctx.fillRect(0, 0, w, h);
+                    
+                    const chars = ' .:-=+*#%@';
+                    const horse = getHorsePoints(w * 0.5, h * 0.45, Math.min(w, h) * 0.25, time);
+                    
+                    ctx.font = `${density}px monospace`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    
+                    // Create simple horse shape for ASCII
+                    const gridSize = density;
+                    const centerX = w * 0.5;
+                    const centerY = h * 0.45;
+                    const size = Math.min(w, h) * 0.3;
+                    
+                    for (let y = 0; y < h; y += gridSize) {
+                        for (let x = 0; x < w; x += gridSize) {
+                            // Check if point is inside horse shape
+                            const dx = x - centerX;
+                            const dy = y - centerY;
+                            
+                            // Simplified horse shape check
+                            const inBody = Math.abs(dx) < size * 0.8 && Math.abs(dy) < size * 0.3;
+                            const inNeck = dx > size * 0.3 && dx < size * 0.7 && dy < size * 0.2 && dy > -size * 0.5;
+                            const inHead = dx > size * 0.6 && dx < size && dy > -size * 0.6 && dy < -size * 0.2;
+                            const inLegs = (Math.abs(dx - size * 0.3) < size * 0.1 || Math.abs(dx + size * 0.3) < size * 0.1) && dy > size * 0.3 && dy < size * 0.8;
+                            
+                            if (inBody || inNeck || inHead || inLegs) {
+                                const dist = Math.sqrt(dx * dx + dy * dy);
+                                const charIndex = Math.floor((dist / size) * chars.length);
+                                const char = chars[clamp(charIndex, 0, chars.length - 1)];
+                                
+                                // Color based on position
+                                if (dx > 0) {
+                                    ctx.fillStyle = `rgba(193, 18, 31, ${0.5 + Math.random() * 0.5 * (1 - flicker) + flicker * Math.sin(time * 10 + x * 0.1)})`;
+                                } else {
+                                    ctx.fillStyle = `rgba(103, 212, 197, ${0.5 + Math.random() * 0.5 * (1 - flicker) + flicker * Math.sin(time * 10 + y * 0.1)})`;
+                                }
+                                
+                                ctx.fillText(char, x, y);
+                            }
+                        }
+                    }
+                    
+                    // Terminal prompt
+                    ctx.fillStyle = '#67D4C5';
+                    ctx.font = '12px monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText('> ./horse --style=ascii', 10, h - 30);
+                    ctx.fillText('_', 180 + Math.sin(time * 5) * 5, h - 30);
+                }
+            },
+            
+            // 6: Paper-cut
+            {
+                name: { cn: '剪纸', en: 'Paper-cut' },
+                desc: { cn: '中国传统剪纸艺术，镂空图案，喜庆红', en: 'Chinese paper-cutting art with intricate patterns' },
+                knobs: [
+                    { label: { cn: '细节', en: 'Detail' }, min: 0.3, max: 1, default: 0.7 },
+                    { label: { cn: '装饰', en: 'Decor' }, min: 0, max: 1, default: 0.6 }
+                ],
+                render: function(ctx, w, h, time, knobs) {
+                    const detail = knobs[0];
+                    const decor = knobs[1];
+                    
+                    ctx.fillStyle = '#F6F1E7';
+                    ctx.fillRect(0, 0, w, h);
+                    
+                    ctx.save();
+                    ctx.translate(w * 0.5, h * 0.5);
+                    
+                    const s = Math.min(w, h) * 0.35;
+                    
+                    // Main horse shape (red paper)
+                    ctx.beginPath();
+                    // Body
+                    ctx.ellipse(0, 0, s * 0.6, s * 0.35, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = '#C1121F';
+                    ctx.fill();
+                    
+                    // Neck
+                    ctx.beginPath();
+                    ctx.moveTo(s * 0.4, -s * 0.2);
+                    ctx.lineTo(s * 0.6, -s * 0.6);
+                    ctx.lineTo(s * 0.8, -s * 0.5);
+                    ctx.lineTo(s * 0.5, -s * 0.1);
+                    ctx.fill();
+                    
+                    // Head
+                    ctx.beginPath();
+                    ctx.ellipse(s * 0.85, -s * 0.45, s * 0.2, s * 0.15, 0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Ear
+                    ctx.beginPath();
+                    ctx.moveTo(s * 0.75, -s * 0.55);
+                    ctx.lineTo(s * 0.8, -s * 0.75);
+                    ctx.lineTo(s * 0.85, -s * 0.55);
+                    ctx.fill();
+                    
+                    // Legs
+                    const legY = s * 0.35;
+                    [-s * 0.35, -s * 0.1, s * 0.15, s * 0.4].forEach((lx, i) => {
+                        const offset = Math.sin(time * 3 + i) * s * 0.05;
+                        ctx.beginPath();
+                        ctx.roundRect(lx - s * 0.06, legY, s * 0.12, s * 0.5 + offset, 5);
+                        ctx.fill();
+                    });
+                    
+                    // Tail
+                    ctx.beginPath();
+                    ctx.moveTo(-s * 0.55, s * 0.1);
+                    ctx.quadraticCurveTo(-s * 0.8, s * 0.3, -s * 0.7, s * 0.5);
+                    ctx.quadraticCurveTo(-s * 0.6, s * 0.3, -s * 0.5, s * 0.15);
+                    ctx.fill();
+                    
+                    // Cut-out patterns (white)
+                    ctx.globalCompositeOperation = 'destination-out';
+                    
+                    // Body patterns
+                    const patternCount = Math.floor(10 * detail);
+                    for (let i = 0; i < patternCount; i++) {
+                        const angle = (i / patternCount) * Math.PI * 2;
+                        const r = s * 0.3;
+                        const px = Math.cos(angle) * r * 0.5;
+                        const py = Math.sin(angle) * r * 0.3;
+                        
+                        ctx.beginPath();
+                        ctx.arc(px, py, s * 0.05 * detail, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    
+                    // Decorative swirls
+                    if (decor > 0.3) {
+                        for (let i = 0; i < 5 * decor; i++) {
+                            const sx = rand(-s * 0.4, s * 0.4);
+                            const sy = rand(-s * 0.2, s * 0.2);
+                            ctx.beginPath();
+                            ctx.arc(sx, sy, s * 0.03, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                    
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.restore();
+                    
+                    // Border decoration
+                    ctx.strokeStyle = '#C1121F';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(15, 15, w - 30, h - 30);
+                    
+                    // Corner patterns
+                    const corners = [[20, 20], [w - 20, 20], [20, h - 20], [w - 20, h - 20]];
+                    corners.forEach(([cx, cy]) => {
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+                        ctx.fillStyle = '#C1121F';
+                        ctx.fill();
+                    });
+                    
+                    // Character
+                    ctx.fillStyle = '#C1121F';
+                    ctx.font = 'bold 20px serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('馬', w * 0.5, h - 25);
+                }
+            },
+            
+            // 7: Clay/Toon
+            {
+                name: { cn: '粘土', en: 'Clay' },
+                desc: { cn: '粘土动画风格，圆润可爱，柔和阴影', en: 'Clmation style with soft shadows and cute forms' },
+                knobs: [
+                    { label: { cn: '圆润', en: 'Round' }, min: 0.5, max: 1, default: 0.8 },
+                    { label: { cn: '阴影', en: 'Shadow' }, min: 0, max: 1, default: 0.6 }
+                ],
+                render: function(ctx, w, h, time, knobs) {
+                    const round = knobs[0];
+                    const shadow = knobs[1];
+                    
+                    // Soft gradient background
+                    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+                    bgGrad.addColorStop(0, '#E8F4F8');
+                    bgGrad.addColorStop(1, '#D4E8ED');
+                    ctx.fillStyle = bgGrad;
+                    ctx.fillRect(0, 0, w, h);
+                    
+                    ctx.save();
+                    ctx.translate(w * 0.5, h * 0.5);
+                    
+                    const s = Math.min(w, h) * 0.3;
+                    const bounce = Math.abs(Math.sin(time * 2)) * s * 0.05;
+                    
+                    // Drop shadow
+                    ctx.beginPath();
+                    ctx.ellipse(0, s * 0.7, s * 0.7, s * 0.15, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(0, 0, 0, ${0.15 * shadow})`;
+                    ctx.fill();
+                    
+                    ctx.translate(0, -bounce);
+                    
+                    // Body - rounded ellipse
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, s * 0.6 * round, s * 0.4 * round, 0, 0, Math.PI * 2);
+                    const bodyGrad = ctx.createRadialGradient(-s * 0.2, -s * 0.1, 0, 0, 0, s * 0.6);
+                    bodyGrad.addColorStop(0, '#E8B87D');
+                    bodyGrad.addColorStop(1, '#C4845C');
+                    ctx.fillStyle = bodyGrad;
+                    ctx.fill();
+                    
+                    // Neck
+                    ctx.beginPath();
+                    ctx.ellipse(s * 0.45, -s * 0.25, s * 0.2 * round, s * 0.35 * round, -0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Head
+                    ctx.beginPath();
+                    ctx.ellipse(s * 0.7, -s * 0.5, s * 0.25 * round, s * 0.2 * round, 0.2, 0, Math.PI * 2);
+                    const headGrad = ctx.createRadialGradient(s * 0.65, -s * 0.55, 0, s * 0.7, -s * 0.5, s * 0.25);
+                    headGrad.addColorStop(0, '#F0C896');
+                    headGrad.addColorStop(1, '#D4956A');
+                    ctx.fillStyle = headGrad;
+                    ctx.fill();
+                    
+                    // Snout
+                    ctx.beginPath();
+                    ctx.ellipse(s * 0.9, -s * 0.45, s * 0.12, s * 0.1, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = '#F5D5A8';
+                    ctx.fill();
+                    
+                    // Nostril
+                    ctx.beginPath();
+                    ctx.ellipse(s * 0.98, -s * 0.45, s * 0.03, s * 0.02, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = '#8B6B4A';
+                    ctx.fill();
+                    
+                    // Eye
+                    ctx.beginPath();
+                    ctx.ellipse(s * 0.72, -s * 0.55, s * 0.06, s * 0.08, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = '#111113';
+                    ctx.fill();
+                    // Eye highlight
+                    ctx.beginPath();
+                    ctx.arc(s * 0.7, -s * 0.57, s * 0.02, 0, Math.PI * 2);
+                    ctx.fillStyle = '#fff';
+                    ctx.fill();
+                    
+                    // Ear
+                    ctx.beginPath();
+                    ctx.ellipse(s * 0.6, -s * 0.7, s * 0.08, s * 0.15, -0.3, 0, Math.PI * 2);
+                    ctx.fillStyle = '#D4956A';
+                    ctx.fill();
+                    
+                    // Mane - clay blobs
+                    const manePoints = [
+                        { x: s * 0.5, y: -s * 0.5 },
+                        { x: s * 0.35, y: -s * 0.35 },
+                        { x: s * 0.25, y: -s * 0.25 }
+                    ];
+                    manePoints.forEach((p, i) => {
+                        ctx.beginPath();
+                        ctx.ellipse(p.x, p.y, s * 0.1, s * 0.08, i * 0.3, 0, Math.PI * 2);
+                        ctx.fillStyle = '#8B6B4A';
+                        ctx.fill();
+                    });
+                    
+                    // Legs
+                    const legColors = ['#C4845C', '#B87850'];
+                    [-s * 0.3, -s * 0.1, s * 0.1, s * 0.3].forEach((lx, i) => {
+                        const legBounce = Math.sin(time * 3 + i * Math.PI * 0.5) * s * 0.03;
+                        ctx.beginPath();
+                        ctx.ellipse(lx, s * 0.5 + legBounce, s * 0.1 * round, s * 0.25 * round, 0, 0, Math.PI * 2);
+                        ctx.fillStyle = legColors[i % 2];
+                        ctx.fill();
+                        // Hoof
+                        ctx.beginPath();
+                        ctx.ellipse(lx, s * 0.75 + legBounce, s * 0.08, s * 0.05, 0, 0, Math.PI * 2);
+                        ctx.fillStyle = '#5A4A3A';
+                        ctx.fill();
+                    });
+                    
+                    // Tail
+                    ctx.beginPath();
+                    ctx.ellipse(-s * 0.65, s * 0.15, s * 0.15, s * 0.1, 0.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#8B6B4A';
+                    ctx.fill();
+                    
+                    ctx.restore();
+                }
+            },
+            
+            // 8: Blueprint
+            {
+                name: { cn: '蓝图', en: 'Blueprint' },
+                desc: { cn: '工程蓝图风格，技术制图，精确标注', en: 'Technical blueprint style with precise annotations' },
+                knobs: [
+                    { label: { cn: '线宽', en: 'Line' }, min: 0.5, max: 2, default: 1 },
+                    { label: { cn: '标注', en: 'Labels' }, min: 0, max: 1, default: 0.7 }
+                ],
+                render: function(ctx, w, h, time, knobs) {
+                    const lineW = knobs[0];
+                    const labels = knobs[1];
+                    
+                    // Blueprint blue background
+                    ctx.fillStyle = '#1E3A5F';
+                    ctx.fillRect(0, 0, w, h);
+                    
+                    // Grid
+                    ctx.strokeStyle = 'rgba(103, 212, 197, 0.2)';
+                    ctx.lineWidth = 0.5;
+                    const gridSize = 20;
+                    for (let x = 0; x < w; x += gridSize) {
+                        ctx.beginPath();
+                        ctx.moveTo(x, 0);
+                        ctx.lineTo(x, h);
+                        ctx.stroke();
+                    }
+                    for (let y = 0; y < h; y += gridSize) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, y);
+                        ctx.lineTo(w, y);
+                        ctx.stroke();
+                    }
+                    
+                    ctx.save();
+                    ctx.translate(w * 0.5, h * 0.45);
+                    
+                    const horse = getHorsePoints(0, 0, Math.min(w, h) * 0.25, time);
+                    
+                    ctx.strokeStyle = '#67D4C5';
+                    ctx.lineWidth = lineW;
+                    ctx.fillStyle = 'rgba(103, 212, 197, 0.1)';
+                    
+                    // Body outline
+                    ctx.beginPath();
+                    ctx.moveTo(horse.body[0].x, horse.body[0].y);
+                    horse.body.forEach(p => ctx.lineTo(p.x, p.y));
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                    
+                    // Dimension lines
+                    if (labels > 0.3) {
+                        ctx.setLineDash([5, 3]);
+                        
+                        // Length dimension
+                        ctx.beginPath();
+                        ctx.moveTo(horse.body[0].x, horse.body[0].y + 50);
+                        ctx.lineTo(horse.body[6].x, horse.body[6].y + 50);
+                        ctx.stroke();
+                        
+                        // Arrows
+                        ctx.setLineDash([]);
+                        ctx.beginPath();
+                        ctx.moveTo(horse.body[0].x, horse.body[0].y + 50);
+                        ctx.lineTo(horse.body[0].x + 10, horse.body[0].y + 45);
+                        ctx.moveTo(horse.body[0].x, horse.body[0].y + 50);
+                        ctx.lineTo(horse.body[0].x + 10, horse.body[0].y + 55);
+                        ctx.stroke();
+                        
+                        // Height dimension
+                        ctx.setLineDash([5, 3]);
+                        ctx.beginPath();
+                        ctx.moveTo(horse.body[6].x + 30, horse.body[6].y);
+                        ctx.lineTo(horse.body[6].x + 30, horse.legs.frontLeft[3].y);
+                        ctx.stroke();
+                    }
+                    
+                    ctx.setLineDash([]);
+                    
+                    // Legs
+                    Object.values(horse.legs).forEach(leg => {
+                        ctx.beginPath();
+                        ctx.moveTo(leg[0].x, leg[0].y);
+                        leg.forEach(p => ctx.lineTo(p.x, p.y));
+                        ctx.stroke();
+                    });
+                    
+                    // Mane
+                    ctx.beginPath();
+                    ctx.moveTo(horse.mane[0].x, horse.mane[0].y);
+                    horse.mane.forEach(p => ctx.lineTo(p.x, p.y));
+                    ctx.stroke();
+                    
+                    // Tail
+                    ctx.beginPath();
+                    ctx.moveTo(horse.tail[0].x, horse.tail[0].y);
+                    horse.tail.forEach(p => ctx.lineTo(p.x, p.y));
+                    ctx.stroke();
+                    
+                    // Center lines
+                    ctx.strokeStyle = 'rgba(193, 18, 31, 0.5)';
+                    ctx.setLineDash([10, 5]);
+                    ctx.beginPath();
+                    ctx.moveTo(-w * 0.4, 0);
+                    ctx.lineTo(w * 0.4, 0);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    
+                    ctx.restore();
+                    
+                    // Labels
+                    if (labels > 0.5) {
+                        ctx.fillStyle = '#67D4C5';
+                        ctx.font = '10px monospace';
+                        ctx.textAlign = 'left';
+                        
+                        ctx.fillText('EQUUS CABALLUS', 20, 30);
+                        ctx.fillText('SCALE 1:10', 20, 45);
+                        ctx.fillText(`DATE: ${new Date().toLocaleDateString()}`, 20, 60);
+                        ctx.fillText('DWG NO: HC-2026-001', 20, 75);
+                        
+                        // Part labels
+                        ctx.font = '9px monospace';
+                        ctx.fillText('A - CRANIUM', w * 0.7, h * 0.25);
+                        ctx.fillText('B - CERVICAL', w * 0.7, h * 0.35);
+                        ctx.fillText('C - THORAX', w * 0.7, h * 0.45);
+                        ctx.fillText('D - FORELIMB', w * 0.7, h * 0.55);
+                    }
+                    
+                    // Title block
+                    ctx.strokeStyle = '#67D4C5';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(10, 10, w - 20, h - 20);
+                }
+            },
+            
+            // 9: Generative Line Hatching
+            {
+                name: { cn: '线画', en: 'Line Hatching' },
+                desc: { cn: '生成式线条艺术，交叉阴影，动态密度', en: 'Generative line art with cross-hatching' },
+                knobs: [
+                    { label: { cn: '密度', en: 'Density' }, min: 5, max: 20, default: 12 },
+                    { label: { cn: '波动', en: 'Wave' }, min: 0, max: 1, default: 0.4 }
+                ],
+                render: function(ctx, w, h, time, knobs) {
+                    const density = knobs[0];
+                    const wave = knobs[1];
+                    
+                    ctx.fillStyle = '#F6F1E7';
+                    ctx.fillRect(0, 0, w, h);
+                    
+                    const cx = w * 0.5;
+                    const cy = h * 0.45;
+                    const s = Math.min(w, h) * 0.3;
+                    
+                    ctx.strokeStyle = '#111113';
+                    ctx.lineWidth = 0.8;
+                    
+                    // Horizontal hatching for body
+                    for (let i = 0; i < density * 4; i++) {
+                        const y = cy - s * 0.5 + (i / (density * 4)) * s;
+                        const waveOffset = Math.sin(time * 2 + i * 0.3) * s * 0.1 * wave;
+                        
+                        ctx.beginPath();
+                        
+                        // Calculate line segments based on horse shape
+                        const segments = 50;
+                        for (let j = 0; j <= segments; j++) {
+                            const x = cx - s + (j / segments) * s * 2;
+                            const localWave = Math.sin(time * 3 + j * 0.2 + i * 0.1) * s * 0.05 * wave;
+                            
+                            // Check if point is inside horse body
+                            const dx = x - cx;
+                            const dy = y - cy;
+                            const inBody = Math.abs(dx) < s * 0.8 && Math.abs(dy) < s * 0.35;
+                            const inNeck = dx > s * 0.3 && dx < s * 0.7 && dy < s * 0.2 && dy > -s * 0.5;
+                            
+                            if (inBody || inNeck) {
+                                if (j === 0 || !ctx.isPointInPath) {
+                                    ctx.moveTo(x, y + waveOffset + localWave);
+                                } else {
+                                    ctx.lineTo(x, y + waveOffset + localWave);
+                                }
+                            }
+                        }
+                        ctx.stroke();
+                    }
+                    
+                    // Cross hatching
+                    ctx.strokeStyle = 'rgba(17, 17, 19, 0.5)';
+                    for (let i = 0; i < density * 2; i++) {
+                        const angle = Math.PI * 0.25 + (i / (density * 2)) * Math.PI * 0.5;
+                        const startX = cx - s * 1.2;
+                        const startY = cy + Math.tan(angle) * s * 1.2;
+                        
+                        ctx.beginPath();
+                        for (let j = 0; j < 100; j++) {
+                            const t = j / 100;
+                            const x = startX + t * s * 2.4;
+                            const y = startY - t * s * 2.4 + Math.sin(time * 2 + j * 0.1) * s * 0.03 * wave;
+                            
+                            const dx = x - cx;
+                            const dy = y - cy;
+                            const inBody = Math.abs(dx) < s * 0.7 && Math.abs(dy) < s * 0.3;
+                            
+                            if (inBody) {
+                                if (j === 0) ctx.moveTo(x, y);
+                                else ctx.lineTo(x, y);
+                            }
+                        }
+                        ctx.stroke();
+                    }
+                    
+                    // Outline
+                    ctx.strokeStyle = '#111113';
+                    ctx.lineWidth = 2;
+                    const horse = getHorsePoints(cx, cy, s, time);
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(horse.body[0].x, horse.body[0].y);
+                    horse.body.forEach(p => ctx.lineTo(p.x, p.y));
+                    ctx.closePath();
+                    ctx.stroke();
+                    
+                    // Legs with hatching
+                    Object.values(horse.legs).forEach(leg => {
+                        ctx.beginPath();
+                        ctx.moveTo(leg[0].x, leg[0].y);
+                        leg.forEach(p => ctx.lineTo(p.x, p.y));
+                        ctx.stroke();
+                        
+                        // Leg hatching
+                        ctx.strokeStyle = 'rgba(17, 17, 19, 0.3)';
+                        ctx.lineWidth = 0.5;
+                        for (let i = 0; i < 5; i++) {
+                            const t = (i + 1) / 6;
+                            const x1 = lerp(leg[0].x, leg[3].x, t);
+                            const y1 = lerp(leg[0].y, leg[3].y, t);
+                            ctx.beginPath();
+                            ctx.moveTo(x1 - 5, y1);
+                            ctx.lineTo(x1 + 5, y1);
+                            ctx.stroke();
+                        }
+                        ctx.strokeStyle = '#111113';
+                        ctx.lineWidth = 2;
+                    });
+                    
+                    // Mane
+                    ctx.beginPath();
+                    ctx.moveTo(horse.mane[0].x, horse.mane[0].y);
+                    horse.mane.forEach(p => ctx.lineTo(p.x, p.y));
+                    ctx.stroke();
+                    
+                    // Tail
+                    ctx.beginPath();
+                    ctx.moveTo(horse.tail[0].x, horse.tail[0].y);
+                    horse.tail.forEach(p => ctx.lineTo(p.x, p.y));
+                    ctx.stroke();
+                    
+                    // Signature
+                    ctx.fillStyle = '#C1121F';
+                    ctx.font = 'italic 12px serif';
+                    ctx.textAlign = 'right';
+                    ctx.fillText('Horse Study', w - 20, h - 20);
+                }
+            }
+        ];
+        
+        // ========== HERO ANIMATION ==========
+        function initHero() {
+            const canvas = document.getElementById('heroCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+            
+            // Horse particles for stampede effect
+            const particles = [];
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: rand(-200, canvas.width),
+                    y: rand(canvas.height * 0.3, canvas.height * 0.8),
+                    speed: rand(2, 6),
+                    size: rand(0.3, 1),
+                    phase: rand(0, Math.PI * 2),
+                    opacity: rand(0.1, 0.4)
+                });
+            }
+            
+            function drawHorseSilhouette(ctx, x, y, size, phase, opacity) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(size, size);
+                
+                const trot = Math.sin(phase) * 0.1;
+                
+                ctx.fillStyle = `rgba(17, 17, 19, ${opacity})`;
+                
+                // Body
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 40, 25, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Neck
+                ctx.beginPath();
+                ctx.moveTo(30, -15);
+                ctx.lineTo(50, -45);
+                ctx.lineTo(65, -40);
+                ctx.lineTo(40, -10);
+                ctx.fill();
+                
+                // Head
+                ctx.beginPath();
+                ctx.ellipse(70, -42, 15, 10, 0.2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Legs
+                const legY = 25;
+                [[-25, trot], [-10, -trot], [10, trot], [25, -trot]].forEach(([lx, offset]) => {
+                    ctx.fillRect(lx - 4, legY, 8, 35 + offset * 20);
+                });
+                
+                // Tail
+                ctx.beginPath();
+                ctx.moveTo(-40, 5);
+                ctx.quadraticCurveTo(-60, 20 + Math.sin(phase * 2) * 10, -55, 35);
+                ctx.lineWidth = 6;
+                ctx.strokeStyle = `rgba(17, 17, 19, ${opacity})`;
+                ctx.stroke();
+                
+                ctx.restore();
+            }
+            
+            function animate(time) {
+                if (state.lowPower) {
+                    requestAnimationFrame(animate);
+                    return;
+                }
+                
+                const t = time * 0.001;
+                
+                // Clear with gradient
+                const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                grad.addColorStop(0, '#F6F1E7');
+                grad.addColorStop(1, '#E8E3D9');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Parallax fog layers
+                ctx.fillStyle = 'rgba(246, 241, 231, 0.3)';
+                for (let i = 0; i < 3; i++) {
+                    const fogY = canvas.height * (0.4 + i * 0.2) + Math.sin(t + i) * 20;
+                    ctx.beginPath();
+                    ctx.ellipse(canvas.width * 0.5, fogY, canvas.width * 0.8, 100, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // Draw stampede
+                particles.forEach(p => {
+                    p.x += p.speed;
+                    p.phase += 0.15;
+                    
+                    if (p.x > canvas.width + 200) {
+                        p.x = -200;
+                        p.y = rand(canvas.height * 0.3, canvas.height * 0.8);
+                    }
+                    
+                    drawHorseSilhouette(ctx, p.x, p.y, p.size, p.phase, p.opacity);
+                });
+                
+                // Red accent line
+                ctx.strokeStyle = '#C1121F';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, canvas.height * 0.85);
+                ctx.lineTo(canvas.width, canvas.height * 0.85);
+                ctx.stroke();
+                
+                requestAnimationFrame(animate);
+            }
+            
+            animate(0);
+        }
+        
+        // ========== GALLERY ==========
+        function initGallery() {
+            const grid = document.getElementById('galleryGrid');
+            
+            styles.forEach((style, index) => {
+                const card = document.createElement('div');
+                card.className = 'style-card';
+                card.innerHTML = `
+                    <div class="card-canvas-wrap">
+                        <canvas class="card-canvas" data-style="${index}"></canvas>
+                    </div>
+                    <div class="card-controls">
+                        ${style.knobs.map((knob, ki) => `
+                            <div class="knob-group">
+                                <span class="knob-label">${knob.label[state.lang]}</span>
+                                <input type="range" class="knob-input" data-style="${index}" data-knob="${ki}" 
+                                    min="${knob.min}" max="${knob.max}" step="0.01" value="${knob.default}"
+                                    aria-label="${knob.label[state.lang]}">
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="card-info">
+                        <h3 class="card-title">${style.name[state.lang]}</h3>
+                        <p class="card-desc">${style.desc[state.lang]}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            
+            // Initialize canvases
+            const canvases = document.querySelectorAll('.card-canvas');
+            const canvasStates = new Map();
+            
+            canvases.forEach(canvas => {
+                const styleIndex = parseInt(canvas.dataset.style);
+                const rect = canvas.parentElement.getBoundingClientRect();
+                canvas.width = rect.width * window.devicePixelRatio;
+                canvas.height = rect.height * window.devicePixelRatio;
+                
+                const knobs = styles[styleIndex].knobs.map(k => k.default);
+                canvasStates.set(canvas, { styleIndex, knobs, time: Math.random() * 100 });
+            });
+            
+            // Knob handlers
+            document.querySelectorAll('.knob-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const styleIndex = parseInt(e.target.dataset.style);
+                    const knobIndex = parseInt(e.target.dataset.knob);
+                    const canvas = document.querySelector(`.card-canvas[data-style="${styleIndex}"]`);
+                    const state = canvasStates.get(canvas);
+                    if (state) {
+                        state.knobs[knobIndex] = parseFloat(e.target.value);
+                    }
+                });
+            });
+            
+            // Animation loop
+            function animateGallery(time) {
+                const t = time * 0.001;
+                
+                canvases.forEach(canvas => {
+                    const canvasState = canvasStates.get(canvas);
+                    if (!canvasState) return;
+                    
+                    const ctx = canvas.getContext('2d');
+                    const style = styles[canvasState.styleIndex];
+                    
+                    ctx.save();
+                    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+                    
+                    const rect = canvas.parentElement.getBoundingClientRect();
+                    style.render(ctx, rect.width, rect.height, t, canvasState.knobs);
+                    
+                    ctx.restore();
+                });
+                
+                requestAnimationFrame(animateGallery);
+            }
+            
+            animateGallery(0);
+            
+            // Random button
+            document.querySelector('.random-btn').addEventListener('click', () => {
+                document.querySelectorAll('.knob-input').forEach(input => {
+                    const styleIndex = parseInt(input.dataset.style);
+                    const knobIndex = parseInt(input.dataset.knob);
+                    const knob = styles[styleIndex].knobs[knobIndex];
+                    input.value = rand(knob.min, knob.max);
+                    input.dispatchEvent(new Event('input'));
+                });
+            });
+        }
+        
+        // ========== 3D WEBGL HORSE ==========
+        function init3D() {
+            const canvas = document.getElementById('webglCanvas');
+            const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+            
+            if (!gl) {
+                console.error('WebGL not supported');
+                return;
+            }
+            
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            
+            // Shaders
+            const vsSource = `
+                attribute vec4 aPosition;
+                attribute vec3 aNormal;
+                uniform mat4 uModelView;
+                uniform mat4 uProjection;
+                uniform mat3 uNormalMatrix;
+                varying vec3 vNormal;
+                varying vec3 vPosition;
+                
+                void main() {
+                    vPosition = (uModelView * aPosition).xyz;
+                    vNormal = uNormalMatrix * aNormal;
+                    gl_Position = uProjection * uModelView * aPosition;
+                }
+            `;
+            
+            const fsSource = `
+                precision mediump float;
+                varying vec3 vNormal;
+                varying vec3 vPosition;
+                uniform vec3 uLightDir;
+                uniform vec3 uColor;
+                uniform float uFogNear;
+                uniform float uFogFar;
+                uniform vec3 uFogColor;
+                
+                void main() {
+                    vec3 normal = normalize(vNormal);
+                    float diff = max(dot(normal, uLightDir), 0.0);
+                    float ambient = 0.3;
+                    
+                    vec3 color = uColor * (ambient + diff * 0.7);
+                    
+                    // Fog
+                    float depth = length(vPosition);
+                    float fogFactor = smoothstep(uFogNear, uFogFar, depth);
+                    color = mix(color, uFogColor, fogFactor);
+                    
+                    gl_FragColor = vec4(color, 1.0);
+                }
+            `;
+            
+            function createShader(gl, type, source) {
+                const shader = gl.createShader(type);
+                gl.shaderSource(shader, source);
+                gl.compileShader(shader);
+                return shader;
+            }
+            
+            const vs = createShader(gl, gl.VERTEX_SHADER, vsSource);
+            const fs = createShader(gl, gl.FRAGMENT_SHADER, fsSource);
+            
+            const program = gl.createProgram();
+            gl.attachShader(program, vs);
+            gl.attachShader(program, fs);
+            gl.linkProgram(program);
+            gl.useProgram(program);
+            
+            // Get locations
+            const aPosition = gl.getAttribLocation(program, 'aPosition');
+            const aNormal = gl.getAttribLocation(program, 'aNormal');
+            const uModelView = gl.getUniformLocation(program, 'uModelView');
+            const uProjection = gl.getUniformLocation(program, 'uProjection');
+            const uNormalMatrix = gl.getUniformLocation(program, 'uNormalMatrix');
+            const uLightDir = gl.getUniformLocation(program, 'uLightDir');
+            const uColor = gl.getUniformLocation(program, 'uColor');
+            const uFogNear = gl.getUniformLocation(program, 'uFogNear');
+            const uFogFar = gl.getUniformLocation(program, 'uFogFar');
+            const uFogColor = gl.getUniformLocation(program, 'uFogColor');
+            
+            // Generate horse mesh
+            function generateHorseMesh() {
+                const positions = [];
+                const normals = [];
+                const indices = [];
+                
+                // Helper to add a sphere
+                function addSphere(cx, cy, cz, rx, ry, rz, segments) {
+                    const startIdx = positions.length / 3;
+                    
+                    for (let lat = 0; lat <= segments; lat++) {
+                        const theta = lat * Math.PI / segments;
+                        const sinTheta = Math.sin(theta);
+                        const cosTheta = Math.cos(theta);
+                        
+                        for (let lon = 0; lon <= segments; lon++) {
+                            const phi = lon * 2 * Math.PI / segments;
+                            const sinPhi = Math.sin(phi);
+                            const cosPhi = Math.cos(phi);
+                            
+                            const x = cosPhi * sinTheta;
+                            const y = cosTheta;
+                            const z = sinPhi * sinTheta;
+                            
+                            positions.push(cx + x * rx, cy + y * ry, cz + z * rz);
+                            normals.push(x, y, z);
+                        }
+                    }
+                    
+                    for (let lat = 0; lat < segments; lat++) {
+                        for (let lon = 0; lon < segments; lon++) {
+                            const first = startIdx + lat * (segments + 1) + lon;
+                            const second = first + segments + 1;
+                            
+                            indices.push(first, second, first + 1);
+                            indices.push(second, second + 1, first + 1);
+                        }
+                    }
+                }
+                
+                // Helper to add a cylinder
+                function addCylinder(x1, y1, z1, x2, y2, z2, radius, segments) {
+                    const startIdx = positions.length / 3;
+                    
+                    const dx = x2 - x1, dy = y2 - y1, dz = z2 - z1;
+                    const len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                    
+                    // Create basis vectors
+                    let ax = 0, ay = 1, az = 0;
+                    if (Math.abs(dy / len) > 0.9) { ax = 1; ay = 0; }
+                    
+                    const ux = ay * dz - az * dy;
+                    const uy = az * dx - ax * dz;
+                    const uz = ax * dy - ay * dx;
+                    const ul = Math.sqrt(ux * ux + uy * uy + uz * uz);
+                    
+                    const vx = ux / ul, vy = uy / ul, vz = uz / ul;
+                    const wx = vy * dz - vz * dy;
+                    const wy = vz * dx - vx * dz;
+                    const wz = vx * dy - vy * dx;
+                    
+                    for (let i = 0; i <= segments; i++) {
+                        const angle = i * 2 * Math.PI / segments;
+                        const c = Math.cos(angle), s = Math.sin(angle);
+                        
+                        const nx = c * vx + s * wx;
+                        const ny = c * vy + s * wy;
+                        const nz = c * vz + s * wz;
+                        
+                        // Top
+                        positions.push(x1 + nx * radius, y1 + ny * radius, z1 + nz * radius);
+                        normals.push(nx, ny, nz);
+                        
+                        // Bottom
+                        positions.push(x2 + nx * radius, y2 + ny * radius, z2 + nz * radius);
+                        normals.push(nx, ny, nz);
+                    }
+                    
+                    for (let i = 0; i < segments; i++) {
+                        const i0 = startIdx + i * 2;
+                        const i1 = i0 + 1;
+                        const i2 = i0 + 2;
+                        const i3 = i0 + 3;
+                        
+                        indices.push(i0, i1, i2);
+                        indices.push(i1, i3, i2);
+                    }
+                }
+                
+                // Body (ellipsoid)
+                addSphere(0, 0, 0, 0.8, 0.4, 0.5, 16);
+                
+                // Neck
+                addSphere(0.6, 0.3, 0, 0.25, 0.4, 0.25, 12);
+                
+                // Head
+                addSphere(0.9, 0.6, 0, 0.3, 0.2, 0.2, 12);
+                
+                // Snout
+                addSphere(1.15, 0.55, 0, 0.15, 0.1, 0.12, 10);
+                
+                // Ear
+                addSphere(0.75, 0.8, 0.1, 0.05, 0.15, 0.05, 8);
+                addSphere(0.75, 0.8, -0.1, 0.05, 0.15, 0.05, 8);
+                
+                // Legs
+                const legPositions = [
+                    { x: 0.4, z: 0.25 },
+                    { x: 0.4, z: -0.25 },
+                    { x: -0.4, z: 0.25 },
+                    { x: -0.4, z: -0.25 }
+                ];
+                
+                legPositions.forEach((leg, i) => {
+                    const phase = i * Math.PI * 0.5;
+                    const bend = Math.sin(phase) * 0.1;
+                    addCylinder(leg.x, -0.4, leg.z, leg.x + bend, -0.9, leg.z, 0.08, 8);
+                    addCylinder(leg.x + bend, -0.9, leg.z, leg.x, -1.3, leg.z, 0.06, 8);
+                });
+                
+                // Tail
+                for (let i = 0; i < 5; i++) {
+                    const t = i / 5;
+                    addSphere(-0.8 - t * 0.3, -0.1 - t * 0.2, 0, 0.08 - t * 0.02, 0.1, 0.05, 6);
+                }
+                
+                return { positions, normals, indices };
+            }
+            
+            const mesh = generateHorseMesh();
+            
+            // Create buffers
+            const posBuffer = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.positions), gl.STATIC_DRAW);
+            
+            const normBuffer = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, normBuffer);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh.normals), gl.STATIC_DRAW);
+            
+            const indexBuffer = gl.createBuffer();
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+            gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(mesh.indices), gl.STATIC_DRAW);
+            
+            // Interaction state
+            let rotationX = 0.3;
+            let rotationY = 0;
+            let targetRotX = 0.3;
+            let targetRotY = 0;
+            let zoom = 3;
+            let targetZoom = 3;
+            let isDragging = false;
+            let lastX = 0, lastY = 0;
+            
+            // Mouse/touch handlers
+            canvas.addEventListener('mousedown', e => { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
+            canvas.addEventListener('touchstart', e => { isDragging = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; });
+            
+            window.addEventListener('mouseup', () => isDragging = false);
+            window.addEventListener('touchend', () => isDragging = false);
+            
+            window.addEventListener('mousemove', e => {
+                if (isDragging) {
+                    targetRotY += (e.clientX - lastX) * 0.01;
+                    targetRotX += (e.clientY - lastY) * 0.01;
+                    targetRotX = clamp(targetRotX, -Math.PI * 0.5, Math.PI * 0.5);
+                    lastX = e.clientX;
+                    lastY = e.clientY;
+                }
+            });
+            
+            window.addEventListener('touchmove', e => {
+                if (isDragging) {
+                    targetRotY += (e.touches[0].clientX - lastX) * 0.01;
+                    targetRotX += (e.touches[0].clientY - lastY) * 0.01;
+                    targetRotX = clamp(targetRotX, -Math.PI * 0.5, Math.PI * 0.5);
+                    lastX = e.touches[0].clientX;
+                    lastY = e.touches[0].clientY;
+                }
+            });
+            
+            canvas.addEventListener('wheel', e => {
+                e.preventDefault();
+                targetZoom += e.deltaY * 0.005;
+                targetZoom = clamp(targetZoom, 1.5, 6);
+            }, { passive: false });
+            
+            // Matrix helpers
+            function mat4Perspective(fov, aspect, near, far) {
+                const f = 1 / Math.tan(fov / 2);
+                const nf = 1 / (near - far);
+                return new Float32Array([
+                    f / aspect, 0, 0, 0,
+                    0, f, 0, 0,
+                    0, 0, (far + near) * nf, -1,
+                    0, 0, 2 * far * near * nf, 0
+                ]);
+            }
+            
+            function mat4LookAt(eye, center, up) {
+                const zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+                let len = Math.sqrt(zx * zx + zy * zy + zz * zz);
+                const z = [zx / len, zy / len, zz / len];
+                
+                const xx = up[1] * z[2] - up[2] * z[1];
+                const xy = up[2] * z[0] - up[0] * z[2];
+                const xz = up[0] * z[1] - up[1] * z[0];
+                len = Math.sqrt(xx * xx + xy * xy + xz * xz);
+                const x = [xx / len, xy / len, xz / len];
+                
+                const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+                
+                return new Float32Array([
+                    x[0], y[0], z[0], 0,
+                    x[1], y[1], z[1], 0,
+                    x[2], y[2], z[2], 0,
+                    -(x[0] * eye[0] + x[1] * eye[1] + x[2] * eye[2]),
+                    -(y[0] * eye[0] + y[1] * eye[1] + y[2] * eye[2]),
+                    -(z[0] * eye[0] + z[1] * eye[1] + z[2] * eye[2]),
+                    1
+                ]);
+            }
+            
+            function mat4RotateX(m, angle) {
+                const c = Math.cos(angle), s = Math.sin(angle);
+                const r = new Float32Array([
+                    1, 0, 0, 0,
+                    0, c, s, 0,
+                    0, -s, c, 0,
+                    0, 0, 0, 1
+                ]);
+                return mat4Multiply(m, r);
+            }
+            
+            function mat4RotateY(m, angle) {
+                const c = Math.cos(angle), s = Math.sin(angle);
+                const r = new Float32Array([
+                    c, 0, -s, 0,
+                    0, 1, 0, 0,
+                    s, 0, c, 0,
+                    0, 0, 0, 1
+                ]);
+                return mat4Multiply(m, r);
+            }
+            
+            function mat4Multiply(a, b) {
+                const result = new Float32Array(16);
+                for (let i = 0; i < 4; i++) {
+                    for (let j = 0; j < 4; j++) {
+                        result[i * 4 + j] = a[i * 4] * b[j] + a[i * 4 + 1] * b[4 + j] + a[i * 4 + 2] * b[8 + j] + a[i * 4 + 3] * b[12 + j];
+                    }
+                }
+                return result;
+            }
+            
+            function mat4Translate(m, x, y, z) {
+                const t = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
+                return mat4Multiply(m, t);
+            }
+            
+            function mat3FromMat4(m) {
+                return new Float32Array([
+                    m[0], m[1], m[2],
+                    m[4], m[5], m[6],
+                    m[8], m[9], m[10]
+                ]);
+            }
+            
+            // Render loop
+            function render(time) {
+                const t = time * 0.001;
+                
+                // Smooth interpolation
+                rotationX = lerp(rotationX, targetRotX, 0.1);
+                rotationY = lerp(rotationY, targetRotY, 0.1);
+                zoom = lerp(zoom, targetZoom, 0.1);
+                
+                // Auto-rotate when not interacting
+                if (!isDragging && !state.lowPower) {
+                    targetRotY += 0.003;
+                }
+                
+                gl.viewport(0, 0, canvas.width, canvas.height);
+                gl.clearColor(0.067, 0.067, 0.075, 1);
+                gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+                gl.enable(gl.DEPTH_TEST);
+                gl.enable(gl.CULL_FACE);
+                
+                const aspect = canvas.width / canvas.height;
+                const projection = mat4Perspective(Math.PI / 4, aspect, 0.1, 100);
+                
+                let modelView = mat4LookAt([0, 0, zoom], [0, 0, 0], [0, 1, 0]);
+                modelView = mat4RotateX(modelView, rotationX);
+                modelView = mat4RotateY(modelView, rotationY);
+                
+                const normalMatrix = mat3FromMat4(modelView);
+                
+                // Set uniforms
+                gl.uniformMatrix4fv(uProjection, false, projection);
+                gl.uniformMatrix4fv(uModelView, false, modelView);
+                gl.uniformMatrix3fv(uNormalMatrix, false, normalMatrix);
+                gl.uniform3fv(uLightDir, [0.5, 0.8, 0.3]);
+                gl.uniform3fv(uColor, [0.9, 0.85, 0.8]);
+                gl.uniform1f(uFogNear, 2);
+                gl.uniform1f(uFogFar, 8);
+                gl.uniform3fv(uFogColor, [0.067, 0.067, 0.075]);
+                
+                // Draw horse
+                gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+                gl.enableVertexAttribArray(aPosition);
+                gl.vertexAttribPointer(aPosition, 3, gl.FLOAT, false, 0, 0);
+                
+                gl.bindBuffer(gl.ARRAY_BUFFER, normBuffer);
+                gl.enableVertexAttribArray(aNormal);
+                gl.vertexAttribPointer(aNormal, 3, gl.FLOAT, false, 0, 0);
+                
+                gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+                gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_SHORT, 0);
+                
+                // Draw shadow
+                gl.uniform3fv(uColor, [0.02, 0.02, 0.02]);
+                gl.uniform1f(uFogNear, 0);
+                gl.uniform1f(uFogFar, 100);
+                
+                let shadowMat = mat4LookAt([0, 5, 0], [0, 0, 0], [0, 0, -1]);
+                shadowMat = mat4Multiply(shadowMat, modelView);
+                shadowMat[13] = -1.2; // Flatten to ground
+                shadowMat[0] *= 0.5; shadowMat[4] *= 0.5; shadowMat[8] *= 0.5;
+                shadowMat[1] *= 0.5; shadowMat[5] *= 0.5; shadowMat[9] *= 0.5;
+                shadowMat[2] *= 0.5; shadowMat[6] *= 0.5; shadowMat[10] *= 0.5;
+                
+                gl.uniformMatrix4fv(uModelView, false, shadowMat);
+                gl.disable(gl.CULL_FACE);
+                gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_SHORT, 0);
+                gl.enable(gl.CULL_FACE);
+                
+                requestAnimationFrame(render);
+            }
+            
+            render(0);
+        }
+        
+        // ========== COMPARE MODE ==========
+        function initCompare() {
+            const leftCanvas = document.getElementById('compareCanvasLeft');
+            const rightCanvas = document.getElementById('compareCanvasRight');
+            const leftSelect = document.getElementById('compareLeft');
+            const rightSelect = document.getElementById('compareRight');
+            
+            function resizeCanvas(canvas) {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                canvas.width = rect.width * window.devicePixelRatio;
+                canvas.height = rect.height * window.devicePixelRatio;
+            }
+            
+            resizeCanvas(leftCanvas);
+            resizeCanvas(rightCanvas);
+            
+            window.addEventListener('resize', () => {
+                resizeCanvas(leftCanvas);
+                resizeCanvas(rightCanvas);
+            });
+            
+            const leftState = { styleIndex: 0, knobs: styles[0].knobs.map(k => k.default) };
+            const rightState = { styleIndex: 3, knobs: styles[3].knobs.map(k => k.default) };
+            
+            leftSelect.addEventListener('change', e => {
+                leftState.styleIndex = parseInt(e.target.value);
+                leftState.knobs = styles[leftState.styleIndex].knobs.map(k => k.default);
+            });
+            
+            rightSelect.addEventListener('change', e => {
+                rightState.styleIndex = parseInt(e.target.value);
+                rightState.knobs = styles[rightState.styleIndex].knobs.map(k => k.default);
+            });
+            
+            function renderCompare(time) {
+                const t = time * 0.001;
+                
+                [leftCanvas, rightCanvas].forEach((canvas, i) => {
+                    const state = i === 0 ? leftState : rightState;
+                    const ctx = canvas.getContext('2d');
+                    const style = styles[state.styleIndex];
+                    const rect = canvas.parentElement.getBoundingClientRect();
+                    
+                    ctx.save();
+                    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+                    style.render(ctx, rect.width, rect.height, t, state.knobs);
+                    ctx.restore();
+                });
+                
+                requestAnimationFrame(renderCompare);
+            }
+            
+            renderCompare(0);
+        }
+        
+        // ========== POSTER EXPORT ==========
+        function initExport() {
+            const presetBtns = document.querySelectorAll('.preset-btn');
+            const exportBtn = document.querySelector('.export-btn');
+            let currentPreset = 'minimal';
+            
+            presetBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    presetBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentPreset = btn.dataset.preset;
+                });
+            });
+            
+            exportBtn.addEventListener('click', () => {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = 1200;
+                canvas.height = 1600;
+                
+                // Background
+                ctx.fillStyle = '#F6F1E7';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Get first style for export
+                const style = styles[0];
+                const knobs = style.knobs.map(k => k.default);
+                
+                switch (currentPreset) {
+                    case 'minimal':
+                        ctx.save();
+                        ctx.translate(canvas.width / 2, canvas.height / 2 - 100);
+                        ctx.scale(2, 2);
+                        style.render(ctx, 600, 450, 0, knobs);
+                        ctx.restore();
+                        
+                        ctx.fillStyle = '#111113';
+                        ctx.font = '48px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('马年 · HORSEVERSE', canvas.width / 2, canvas.height - 200);
+                        
+                        ctx.font = '18px sans-serif';
+                        ctx.fillStyle = '#666';
+                        ctx.fillText('Year of the Horse', canvas.width / 2, canvas.height - 150);
+                        break;
+                        
+                    case 'festival':
+                        // Red background
+                        ctx.fillStyle = '#C1121F';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        
+                        // Decorative border
+                        ctx.strokeStyle = '#F6F1E7';
+                        ctx.lineWidth = 20;
+                        ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
+                        
+                        ctx.save();
+                        ctx.translate(canvas.width / 2, canvas.height / 2 - 100);
+                        ctx.scale(2, 2);
+                        style.render(ctx, 600, 450, 0, knobs);
+                        ctx.restore();
+                        
+                        ctx.fillStyle = '#F6F1E7';
+                        ctx.font = 'bold 72px serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('馬', canvas.width / 2, canvas.height - 250);
+                        
+                        ctx.font = '36px sans-serif';
+                        ctx.fillText('马年大吉', canvas.width / 2, canvas.height - 150);
+                        break;
+                        
+                    case 'gallery':
+                        ctx.save();
+                        ctx.translate(canvas.width / 2, canvas.height / 2 - 150);
+                        ctx.scale(1.8, 1.8);
+                        style.render(ctx, 600, 450, 0, knobs);
+                        ctx.restore();
+                        
+                        // Gallery label
+                        ctx.fillStyle = '#111113';
+                        ctx.fillRect(50, canvas.height - 250, canvas.width - 100, 180);
+                        
+                        ctx.fillStyle = '#F6F1E7';
+                        ctx.font = '24px sans-serif';
+                        ctx.textAlign = 'left';
+                        ctx.fillText('HORSEVERSE', 80, canvas.height - 200);
+                        
+                        ctx.font = '14px sans-serif';
+                        ctx.fillStyle = '#999';
+                        ctx.fillText('Generative Art Collection', 80, canvas.height - 170);
+                        ctx.fillText(`Style: ${style.name.en}`, 80, canvas.height - 145);
+                        ctx.fillText(`Date: ${new Date().toLocaleDateString()}`, 80, canvas.height - 120);
+                        break;
+                }
+                
+                // Download
+                const link = document.createElement('a');
+                link.download = `horse-poster-${currentPreset}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+        
+        // ========== MAGNETIC CURSOR ==========
+        function initMagneticCursor() {
+            const magnetics = document.querySelectorAll('.magnetic');
+            
+            magnetics.forEach(el => {
+                el.addEventListener('mousemove', e => {
+                    const rect = el.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+                    el.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+                });
+                
+                el.addEventListener('mouseleave', () => {
+                    el.style.transform = '';
+                });
+            });
+        }
+        
+        // ========== FPS COUNTER ==========
+        function initFPS() {
+            const fpsDisplay = document.querySelector('.fps-display');
+            let lastTime = performance.now();
+            let frames = 0;
+            
+            function updateFPS() {
+                frames++;
+                const now = performance.now();
+                
+                if (now - lastTime >= 1000) {
+                    state.fps = frames;
+                    fpsDisplay.textContent = `${frames} FPS`;
+                    frames = 0;
+                    lastTime = now;
+                }
+                
+                requestAnimationFrame(updateFPS);
+            }
+            
+            updateFPS();
+        }
+        
+        // ========== LOW POWER MODE ==========
+        function initLowPower() {
+            const toggle = document.querySelector('.low-power-toggle');
+            
+            toggle.addEventListener('click', () => {
+                state.lowPower = !state.lowPower;
+                toggle.classList.toggle('active', state.lowPower);
+                toggle.setAttribute('aria-checked', state.lowPower);
+            });
+            
+            toggle.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggle.click();
+                }
+            });
+        }
+        
+        // ========== HELP MODAL ==========
+        function initHelp() {
+            const helpBtn = document.querySelector('.help-btn');
+            const modal = document.getElementById('helpModal');
+            const closeBtn = modal.querySelector('.modal-close');
+            
+            function openModal() {
+                modal.classList.add('active');
+                closeBtn.focus();
+            }
+            
+            function closeModal() {
+                modal.classList.remove('active');
+                helpBtn.focus();
+            }
+            
+            helpBtn.addEventListener('click', openModal);
+            closeBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', e => {
+                if (e.target === modal) closeModal();
+            });
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', e => {
+                if (e.key === '?' && !modal.classList.contains('active')) {
+                    openModal();
+                } else if (e.key === 'Escape' && modal.classList.contains('active')) {
+                    closeModal();
+                } else if (e.key === 'r' || e.key === 'R') {
+                    document.querySelector('.random-btn').click();
+                } else if (e.key === 'l' || e.key === 'L') {
+                    updateLanguage(state.lang === 'cn' ? 'en' : 'cn');
+                } else if (e.key === 'p' || e.key === 'P') {
+                    document.querySelector('.low-power-toggle').click();
+                } else if (e.key === 's' || e.key === 'S') {
+                    document.querySelector('.export-btn').click();
+                }
+            });
+        }
+        
+        // ========== LANGUAGE TOGGLE ==========
+        function initLanguage() {
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    updateLanguage(btn.dataset.lang);
+                });
+            });
+        }
+        
+        // ========== PARALLAX ==========
+        function initParallax() {
+            window.addEventListener('scroll', () => {
+                state.scrollY = window.scrollY;
+                document.querySelector('.hero-content').style.transform = 
+                    `translateY(${state.scrollY * 0.3}px)`;
+            });
+        }
+        
+        // ========== INIT ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            initHero();
+            initGallery();
+            init3D();
+            initCompare();
+            initExport();
+            initMagneticCursor();
+            initFPS();
+            initLowPower();
+            initHelp();
+            initLanguage();
+            initParallax();
+        });
+    })();
+    </script>
+</body>
+</html>
